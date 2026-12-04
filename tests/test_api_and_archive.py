@@ -54,7 +54,9 @@ def test_download_unzips_fit():
     assert data == fake.fit_bytes
 
 
-def test_archive_fetches_past_days_once(tmp_path):
+def test_archive_fetches_past_days_once(tmp_path, monkeypatch):
+    import garmin_athlete_mcp.archive as archive_mod
+    monkeypatch.setattr(archive_mod, "RECENT_REFRESH_SECONDS", -1)  # treat recent days as always stale
     fake = FakeClient()
     arc = Archive(tmp_path / "a.db", GarminApi(client=fake), today=lambda: TODAY)
     start = TODAY - timedelta(days=40)
@@ -80,3 +82,21 @@ def test_archive_never_fetches_future(tmp_path):
     arc = Archive(tmp_path / "a.db", GarminApi(client=fake), today=lambda: TODAY)
     arc.daily("summary", TODAY + timedelta(days=1), TODAY + timedelta(days=5))
     assert not [c for c in fake.calls if c[0] == "summary"]
+
+
+def test_recent_days_not_refetched_within_five_minutes(tmp_path):
+    fake = FakeClient()
+    arc = Archive(tmp_path / "a.db", GarminApi(client=fake), today=lambda: TODAY)
+    arc.daily("hrv", TODAY - timedelta(days=3), TODAY)
+    n = len(fake.calls)
+    arc.daily("hrv", TODAY - timedelta(days=3), TODAY)
+    assert len(fake.calls) == n
+
+
+def test_parent_type_includes_children():
+    from garmin_athlete_mcp.archive import type_matches
+    assert type_matches("treadmill_running", "running")
+    assert type_matches("trail_running", "running")
+    assert not type_matches("walking", "running")
+    assert type_matches("treadmill_running", "treadmill_running")
+    assert not type_matches(None, "running")

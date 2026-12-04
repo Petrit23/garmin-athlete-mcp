@@ -33,7 +33,28 @@ CREATE TABLE IF NOT EXISTS coverage (
 );
 """
 
-REFRESH_RECENT_DAYS = 2  # today and yesterday are always re-fetched
+REFRESH_RECENT_DAYS = 2  # today and yesterday are re-fetched...
+RECENT_REFRESH_SECONDS = 300  # ...but at most every 5 minutes
+
+# Garmin reports the specific type (treadmill_running, trail_running...). A filter on the
+# parent type should include its children.
+TYPE_FAMILIES = {
+    "running": {"running", "treadmill_running", "trail_running", "track_running", "indoor_running", "street_running",
+                "ultra_run", "virtual_run", "obstacle_run"},
+    "cycling": {"cycling", "road_biking", "mountain_biking", "gravel_cycling", "indoor_cycling", "virtual_ride",
+                "e_bike_fitness", "e_bike_mountain", "cyclocross", "track_cycling", "bmx", "recumbent_cycling"},
+    "swimming": {"swimming", "lap_swimming", "open_water_swimming"},
+    "walking": {"walking", "casual_walking", "speed_walking", "hiking"},
+}
+
+
+def type_matches(activity_type: str | None, wanted: str) -> bool:
+    if activity_type is None:
+        return False
+    family = TYPE_FAMILIES.get(wanted)
+    if family:
+        return activity_type in family
+    return activity_type == wanted
 
 
 def _now() -> str:
@@ -111,10 +132,13 @@ class Archive:
     # ---- coverage bookkeeping ---------------------------------------------------------------
     def _missing(self, kind: str, start: date, end: date) -> list[date]:
         recent_cutoff = self.today() - timedelta(days=REFRESH_RECENT_DAYS - 1)
+        stale_before = (datetime.now(timezone.utc) - timedelta(seconds=RECENT_REFRESH_SECONDS)).isoformat(timespec="seconds")
         with self._conn() as c:
-            have = {r[0] for r in c.execute(
-                "SELECT day FROM coverage WHERE kind=? AND day BETWEEN ? AND ?", (kind, start.isoformat(), end.isoformat()))}
-        return [d for d in _days(start, end) if d.isoformat() not in have or d >= recent_cutoff]
+            have = {r[0]: r[1] for r in c.execute(
+                "SELECT day, fetched_at FROM coverage WHERE kind=? AND day BETWEEN ? AND ?",
+                (kind, start.isoformat(), end.isoformat()))}
+        return [d for d in _days(start, end)
+                if d.isoformat() not in have or (d >= recent_cutoff and have[d.isoformat()] < stale_before)]
 
     def _mark(self, kind: str, start: date, end: date) -> None:
         now = _now()
@@ -179,13 +203,10 @@ class Archive:
     def activities(self, start: date, end: date, activity_type: str | None = None, fetch: bool = True) -> list[dict]:
         if fetch:
             self.ensure_activities(start, end)
-        q = "SELECT json FROM activities WHERE day BETWEEN ? AND ?"
-        args: list[Any] = [start.isoformat(), end.isoformat()]
-        if activity_type:
-            q += " AND type = ?"
-            args.append(activity_type)
+        q = "SELECT type, json FROM activities WHERE day BETWEEN ? AND ? ORDER BY day, id"
         with self._conn() as c:
-            return [json.loads(r[0]) for r in c.execute(q + " ORDER BY day, id", args)]
+            rows = c.execute(q, (start.isoformat(), end.isoformat())).fetchall()
+        return [json.loads(j) for t, j in rows if not activity_type or type_matches(t, activity_type)]
 
     def stats(self) -> dict[str, Any]:
         with self._conn() as c:

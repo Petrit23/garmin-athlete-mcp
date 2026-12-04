@@ -128,7 +128,7 @@ class FakeClient:
             rhr = self.last_rhr if d == self.today else 45 + self._wobble(d, 1.5)
             data.append({"calendarDate": d.isoformat(), "heartRate": {"restingValue": round(rhr), "minValue": 40, "maxValue": 160},
                          "stress": {"avgLevel": 25}, "bodyBattery": {"maxValue": 85, "minValue": 20},
-                         "movement": {"steps": 12000}})
+                         "movement": {"steps": {"value": 12000, "goal": 10000}}})
         return {"data": data}
 
     def get_daily_sleep_summaries(self, s, e):
