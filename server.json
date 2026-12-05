@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.GITHUB_USERNAME/garmin-athlete-mcp",
+  "name": "io.github.Petrit23/garmin-athlete-mcp",
   "description": "Garmin data via the official Personal API, plus training load, readiness and FIT analysis.",
   "repository": {
-    "url": "https://github.com/GITHUB_USERNAME/garmin-athlete-mcp",
+    "url": "https://github.com/Petrit23/garmin-athlete-mcp",
     "source": "github"
   },
   "version": "0.1.0",

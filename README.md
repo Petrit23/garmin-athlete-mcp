@@ -2,7 +2,7 @@
 
 **Your Garmin data, plus the training science Garmin's API leaves out.**
 
-<!-- mcp-name: io.github.GITHUB_USERNAME/garmin-athlete-mcp -->
+<!-- mcp-name: io.github.Petrit23/garmin-athlete-mcp -->
 
 An MCP server that connects your Garmin Connect account to Claude (or any MCP client)
 through Garmin's **official Personal API**. It covers every endpoint the API offers,
@@ -37,7 +37,7 @@ Other servers pass the raw JSON through. This one adds:
 2. Install and save the key:
 
    ```bash
-   uv tool install garmin-athlete-mcp     # or: pipx install garmin-athlete-mcp
+   uv tool install git+https://github.com/Petrit23/garmin-athlete-mcp   # not on PyPI yet
    garmin-athlete-mcp auth                # paste the key at the hidden prompt
    garmin-athlete-mcp sync --days 120     # build your history (optional but recommended)
    ```
@@ -53,10 +53,20 @@ Other servers pass the raw JSON through. This one adds:
    ```json
    {
      "mcpServers": {
-       "garmin": { "command": "uvx", "args": ["garmin-athlete-mcp"] }
+       "garmin": { "command": "garmin-athlete-mcp" }
      }
    }
    ```
+   If Claude Desktop can't find it, use the full path from `which garmin-athlete-mcp`
+   (usually `~/.local/bin/garmin-athlete-mcp`).
+
+   **ChatGPT (Codex)**: add to `~/.codex/config.toml`
+   ```toml
+   [mcp_servers.garmin]
+   command = "garmin-athlete-mcp"
+   ```
+   Works in the Codex tab of the ChatGPT desktop app, and from the ChatGPT phone app via
+   Remote connections (your computer must be on). Regular ChatGPT chat can't run local servers.
 
 **Try it without a Garmin account:** `garmin-athlete-mcp --demo` serves realistic sample
 data (a marathon runner 14 weeks out), so you can see every tool working first.
