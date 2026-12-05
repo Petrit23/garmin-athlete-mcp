@@ -1,6 +1,6 @@
 # Garmin Athlete MCP
 
-[![CI](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/garmin-athlete-mcp)](https://pypi.org/project/garmin-athlete-mcp/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Glama MCP server](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp)
+[![CI](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/garmin-athlete-mcp?label=PyPI)](https://pypi.org/project/garmin-athlete-mcp/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Glama MCP server](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp)
 
 **Your Garmin data, plus the training science Garmin's API leaves out.**
 
