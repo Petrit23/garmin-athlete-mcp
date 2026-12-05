@@ -1,5 +1,7 @@
 # Garmin Athlete MCP
 
+[![CI](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/garmin-athlete-mcp)](https://pypi.org/project/garmin-athlete-mcp/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Your Garmin data, plus the training science Garmin's API leaves out.**
 
 <!-- mcp-name: io.github.Petrit23/garmin-athlete-mcp -->
@@ -37,7 +39,8 @@ Other servers pass the raw JSON through. This one adds:
 2. Install and save the key:
 
    ```bash
-   uv tool install git+https://github.com/Petrit23/garmin-athlete-mcp   # not on PyPI yet
+   uv tool install garmin-athlete-mcp     # or: pipx install garmin-athlete-mcp
+   # latest from GitHub: uv tool install git+https://github.com/Petrit23/garmin-athlete-mcp
    garmin-athlete-mcp auth                # paste the key at the hidden prompt
    garmin-athlete-mcp sync --days 120     # build your history (optional but recommended)
    ```
