@@ -1,6 +1,6 @@
 # Garmin Athlete MCP
 
-[![CI](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/garmin-athlete-mcp)](https://pypi.org/project/garmin-athlete-mcp/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Petrit23/garmin-athlete-mcp/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/garmin-athlete-mcp)](https://pypi.org/project/garmin-athlete-mcp/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Glama MCP server](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp)
 
 **Your Garmin data, plus the training science Garmin's API leaves out.**
 
@@ -31,6 +31,12 @@ Other servers pass the raw JSON through. This one adds:
 | **History** | a local SQLite archive, so trends and baselines work and past days aren't re-fetched |
 | **Paces your way** | min/km, min/mile **and mph** (for treadmill runners) |
 | **Evals** | questions with known answers, graded automatically, so you can see it answers correctly |
+
+## Try it on Glama
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/Petrit23/garmin-athlete-mcp). There you can
+browse its tools, check its quality score, and test it online with the
+[MCP Inspector](https://glama.ai/mcp/inspector) before installing (use `--demo` for sample data, no Garmin key needed).
 
 ## Quickstart
 
