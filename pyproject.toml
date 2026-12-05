@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "garmin-athlete-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server for your Garmin data plus the training science Garmin's API leaves out: load, readiness, FIT analysis and plan context."
 readme = "README.md"
 license = "MIT"
@@ -23,6 +23,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Petrit23/garmin-athlete-mcp"
+Repository = "https://github.com/Petrit23/garmin-athlete-mcp"
+Issues = "https://github.com/Petrit23/garmin-athlete-mcp/issues"
+Changelog = "https://github.com/Petrit23/garmin-athlete-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 garmin-athlete-mcp = "garmin_athlete_mcp.cli:main"
