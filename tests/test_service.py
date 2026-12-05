@@ -82,6 +82,16 @@ def test_long_ranges_return_weekly_points(make_service):
     svc, _ = make_service()
     tl = svc.training_load(TODAY - timedelta(days=83), TODAY)
     assert len(tl["series"]) <= 14
+    # Weekly points sum the week, so a Sunday rest day can't masquerade as a zero-load week.
+    assert all("week_load" in p and "load" not in p for p in tl["series"])
+    assert all(p["week_load"] > 0 for p in tl["series"][1:-1])  # same routine every week
+    assert tl["series_granularity"].startswith("weekly")
+
+
+def test_short_ranges_keep_daily_load(make_service):
+    svc, _ = make_service()
+    tl = svc.training_load(TODAY - timedelta(days=13), TODAY)
+    assert all("load" in p for p in tl["series"]) and tl["series_granularity"].startswith("daily")
 
 
 def test_readiness_normal_vs_bad_night(make_service):

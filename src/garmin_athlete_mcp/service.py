@@ -165,14 +165,27 @@ class Service:
         ratio = m.acwr(loads, end)
         mono = m.monotony_strain(loads, end)
         days = (end - start).days + 1
-        # Long ranges: weekly points keep the response small.
-        pts = series if days <= 31 else [p for p in series if p.day.weekday() == 6 or p is series[-1]]
+        # Long ranges: weekly points keep the response small. A single day's load on a
+        # thinned point reads like a weekly total (and is 0 on rest days), so weekly points
+        # carry the sum of the 7 days ending on that date instead.
+        weekly = days > 31
+        if weekly:
+            pts = [p for p in series if p.day.weekday() == 6 or p is series[-1]]
+            rows = [{"date": p.day.isoformat(),
+                     "week_load": round(sum(loads.get(p.day - timedelta(days=i), 0.0) for i in range(7)), 1),
+                     "atl": p.atl, "ctl": p.ctl, "tsb": p.tsb} for p in pts]
+        else:
+            rows = [{"date": p.day.isoformat(), "load": p.load, "atl": p.atl, "ctl": p.ctl, "tsb": p.tsb}
+                    for p in series]
         return {
             "as_of": end.isoformat(),
             "current": {"fatigue_atl": last.atl, "fitness_ctl": last.ctl, "form_tsb": last.tsb,
                         "acwr": ratio, **mono} if last else None,
             "interpretation": m.interpret_load(last.tsb, last.ctl, ratio) if last else [],
-            "series": [{"date": p.day.isoformat(), "load": p.load, "atl": p.atl, "ctl": p.ctl, "tsb": p.tsb} for p in pts],
+            "series_granularity": ("weekly: one point per Sunday (plus the last day); week_load = summed load of the "
+                                   "7 days ending on that date; atl/ctl/tsb are that day's values") if weekly
+                                  else "daily: load = that day's load (0 = rest day)",
+            "series": rows,
             "weekly_volume": m.weekly_volume([a for a in acts if (m.activity_date(a) or start) >= start]),
             "method": "Banister TRIMP per activity from avg HR; ATL=7-day EWMA, CTL=42-day EWMA, TSB=CTL-ATL (yesterday); "
                       "ACWR=7-day load / (28-day load / 4). Not Garmin's Training Load.",
