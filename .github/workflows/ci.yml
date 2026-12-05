@@ -21,3 +21,17 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - run: uv pip install -e '.[dev]'
       - run: python -m pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t garmin-athlete-mcp .
+      - name: Server starts and lists tools (demo data, no key)
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+          | timeout 60 docker run --rm -i garmin-athlete-mcp --demo > out.jsonl || true
+          python3 -c "import json;r=[json.loads(l) for l in open('out.jsonl') if l.strip().startswith('{')];t=[x for x in r if x.get('id')==2][0]['result']['tools'];print(len(t),'tools');assert len(t)>=30"
