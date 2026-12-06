@@ -78,6 +78,8 @@ def cmd_plan_template(args: argparse.Namespace) -> int:
 def _demo_server():
     from .api import GarminApi
     from .demo import FakeClient, demo_plan
+    if args.tools:
+        os.environ["GARMIN_ATHLETE_TOOLS"] = args.tools
     from .server import build_server
     scenario = os.environ.get("GARMIN_ATHLETE_DEMO_SCENARIO", "normal")
     demo_dir = config.data_dir() / "demo" / scenario
@@ -97,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8492)
     p.add_argument("--demo", action="store_true", help="serve realistic sample data (no Garmin key needed)")
+    p.add_argument("--tools", help='which tools to serve: "all" (default), "analysis", or a comma-separated list')
     sub = p.add_subparsers(dest="command")
     sub.add_parser("serve", help="run the MCP server (default)")
     sub.add_parser("auth", help="save and test your Garmin Personal API key")

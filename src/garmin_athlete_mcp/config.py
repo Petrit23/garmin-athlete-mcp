@@ -35,3 +35,23 @@ def plan_path() -> Path:
     if override:
         return Path(override).expanduser()
     return _xdg("XDG_CONFIG_HOME", "~/.config") / "garmin-athlete-mcp" / "plan.toml"
+
+
+# Tools served by the "analysis" menu: the computed tools plus the few raw endpoints the analysis
+# tools can't answer (food log, weight, advanced activity search).
+ANALYSIS_TOOLS = frozenset({
+    "get_training_context", "get_day", "get_readiness", "get_training_load", "get_trend",
+    "analyze_activity", "get_best_efforts", "list_activities", "sync_history", "archive_status",
+    "get_plan_template", "get_food_log", "get_weight", "search_activities",
+})
+
+
+def tool_filter() -> frozenset[str] | None:
+    """Which tools to serve, from GARMIN_ATHLETE_TOOLS: unset or "all" = every tool,
+    "analysis" = the analysis menu above, or a comma-separated list of tool names."""
+    raw = os.environ.get("GARMIN_ATHLETE_TOOLS", "").strip()
+    if not raw or raw.lower() == "all":
+        return None
+    if raw.lower() == "analysis":
+        return ANALYSIS_TOOLS
+    return frozenset(t.strip() for t in raw.split(",") if t.strip())

@@ -49,8 +49,12 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
     svc = Service(api, archive, config.plan_path(), config.fit_dir(), today=today)
     mcp = MCPServer("garmin-athlete", instructions=INSTRUCTIONS, version=_version())
 
+    allowed = config.tool_filter()
+
     def tool(fn):
         """Register a read-only tool and turn expected failures into readable tool errors."""
+        if allowed is not None and fn.__name__ not in allowed:
+            return fn  # not on this menu (GARMIN_ATHLETE_TOOLS)
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             try:
@@ -89,8 +93,10 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
 
     @tool
     def get_day(date: DateArg = None) -> dict:
-        """One day at a glance: sleep (score, hours, stages), last night's HRV and status, resting HR,
-        stress, Body Battery, steps and that day's activities."""
+        """Start here for any single-day question ("how did I sleep?", "what was my HRV?"): sleep
+        score, hours and stages, last night's HRV and status, resting HR, stress, Body Battery, steps
+        and that day's activities, in one call. Only reach for get_sleep, get_hrv or get_heart_rate
+        when you need detail this doesn't include."""
         return svc.day(d_(date))
 
     @tool
@@ -116,7 +122,8 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
         end: EndArg = None,
     ) -> dict:
         """Daily values of one metric over a range (default last 30 days) with summary stats and the
-        change between the first and last 7-day averages. Served from the local archive."""
+        change between the first and last 7-day averages. Served from the local archive. Prefer this
+        over the raw *_summaries tools for "how has X changed" questions."""
         s, e = rng(start, end, 30)
         return svc.trend(metric, s, e)
 
@@ -188,8 +195,10 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
 
     @tool
     def get_user_summary(date: DateArg = None) -> Any:
-        """Garmin's classic single-day user summary: steps, calories, distance, floors, intensity minutes,
-        resting/min/max HR, stress breakdown, Body Battery (wake/high/low), SpO2, respiration, hydration."""
+        """Garmin's classic single-day user summary: steps, calories, distance, floors, intensity
+        minutes, resting/min/max HR, stress breakdown, Body Battery (wake/high/low), SpO2,
+        respiration, hydration. Overlaps get_day; prefer get_day unless you need floors, calories,
+        intensity minutes or hydration."""
         return none_if_empty(api.user_summary(d_(date)), "user summary")
 
     @tool
@@ -221,7 +230,8 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
 
     @tool
     def get_heart_rate(date: DateArg = None, include_samples: Samples = False) -> Any:
-        """One day's heart rate: resting, min, max, 7-day resting average, abnormal-HR alerts."""
+        """One day's heart-rate detail: resting, min, max, 7-day resting average, abnormal-HR
+        alerts. For resting HR alone, get_day is enough."""
         return none_if_empty(trim(api.call(lambda c: c.get_daily_heart_rate(d_(date))), include_samples), "heart rate")
 
     @tool
@@ -231,24 +241,29 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
 
     @tool
     def get_sleep(date: DateArg = None, include_samples: Samples = False) -> Any:
-        """One night in full: sleep score and sub-scores, stages, timings, overnight HR, HRV, SpO2,
-        respiration and Garmin's sleep feedback. The date is the morning you woke up."""
+        """Full detail for one night, beyond get_day: sleep sub-scores, exact timings, overnight HR,
+        HRV, SpO2, respiration and Garmin's sleep feedback. For score, hours and stages alone, get_day
+        is enough. The date is the morning you woke up."""
         return none_if_empty(trim(api.call(lambda c: c.get_daily_sleep(d_(date))), include_samples), "sleep")
 
     @tool
     def get_sleep_summaries(start: StartArg = None, end: EndArg = None) -> Any:
-        """Nightly sleep records across a range (31 nights per request; longer ranges are split)."""
+        """Raw nightly sleep records across a range (31 nights per request; longer ranges are
+        split). For a sleep-score or sleep-hours trend with stats, get_trend is usually better."""
         s, e = rng(start, end)
         return none_if_empty(api.ranged("sleep_summaries", s, e, lambda c, a, b: c.get_daily_sleep_summaries(a, b)), "sleep")
 
     @tool
     def get_hrv(date: DateArg = None, include_samples: Samples = False) -> Any:
-        """One night of HRV: last-night average, 5-minute high, weekly average, baseline band, status and readings."""
+        """Full HRV detail for one night: last-night average, 5-minute high, weekly average, baseline
+        band, status and readings. For last night's average and status alone, use get_day; across a
+        range, use get_trend (metric hrv) or get_hrv_summaries."""
         return none_if_empty(trim(api.call(lambda c: c.get_daily_hrv(d_(date))), include_samples), "HRV")
 
     @tool
     def get_hrv_summaries(start: StartArg = None, end: EndArg = None) -> Any:
-        """Nightly HRV summaries across a range: last-night average, weekly average, baseline and status."""
+        """Raw nightly HRV summaries across a range: last-night average, weekly average, baseline
+        and status. For a trend with stats, get_trend (metric hrv) is usually better."""
         s, e = rng(start, end)
         return none_if_empty(api.ranged("hrv_summaries", s, e, lambda c, a, b: c.get_daily_hrv_summaries(a, b)), "HRV")
 
@@ -314,7 +329,8 @@ def build_server(api: GarminApi | None = None, today: Callable[[], date] = date.
 
     @tool
     def get_activity(activity_id: int) -> Any:
-        """One activity's full summary from Garmin, including splits."""
+        """Garmin's own summary for one activity, including splits. For laps, time in HR zones,
+        cardiac drift and best efforts from the FIT file, use analyze_activity."""
         return api.call(lambda c: c.get_activity(activity_id))
 
     @tool

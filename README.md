@@ -139,6 +139,13 @@ are split for you. All-day sample arrays are left out unless you pass `include_s
 
 **Prompts:** `morning_checkin`, `weekly_review`, `analyze_last_run`, `race_readiness`.
 
+**Smaller tool menu.** All 38 tools are served by default (~5,600 tokens of tool definitions
+per request). To serve fewer, set `GARMIN_ATHLETE_TOOLS` or pass `--tools`:
+
+- `analysis`: the analysis tools plus `get_food_log`, `get_weight` and `search_activities`
+  (14 tools, ~2,700 tokens)
+- a comma-separated list, e.g. `get_day,get_readiness,get_training_context`
+
 ## How the numbers are worked out
 
 - **TRIMP** (Banister): minutes × HRr × 0.64·e^(1.92·HRr) (0.86/1.67 for women), HRr from
@@ -164,6 +171,8 @@ didn't invent anything:
 ```bash
 python evals/run_evals.py                                  # via Claude Code (logged in)
 python evals/run_evals.py --backend api --model <model>    # via ANTHROPIC_API_KEY
+python evals/run_evals.py --tools analysis --repeat 3      # smaller menu, 3 runs per case
+python evals/compare.py evals/results/A.json evals/results/B.json   # pass rate, calls, tokens, time
 ```
 
 `tests/test_eval_facts.py` checks the expected facts against the demo server on every

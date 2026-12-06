@@ -6,6 +6,7 @@ import json
 import pytest
 from garmin_athlete_mcp.demo import TODAY, FakeClient
 
+from garmin_athlete_mcp import config
 from garmin_athlete_mcp.api import GarminApi
 from garmin_athlete_mcp.server import build_server
 from mcp.server.mcpserver.exceptions import ToolError
@@ -89,3 +90,21 @@ def test_every_tool_runs_in_demo_mode(server):
     for t in asyncio.run(server.list_tools()):
         result = asyncio.run(server.call_tool(t.name, args.get(t.name, {})))
         assert not result.is_error, t.name
+
+
+def test_analysis_menu_serves_only_analysis_tools(tmp_path, monkeypatch):
+    monkeypatch.setenv("GARMIN_ATHLETE_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("GARMIN_ATHLETE_PLAN", str(tmp_path / "plan.toml"))
+    monkeypatch.setenv("GARMIN_ATHLETE_TOOLS", "analysis")
+    srv = build_server(GarminApi(client=FakeClient()), today=lambda: TODAY)
+    names = {t.name for t in asyncio.run(srv.list_tools())}
+    assert names == set(config.ANALYSIS_TOOLS)
+    assert "get_sleep" not in names and "get_food_log" in names
+
+
+def test_custom_tool_list(tmp_path, monkeypatch):
+    monkeypatch.setenv("GARMIN_ATHLETE_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("GARMIN_ATHLETE_PLAN", str(tmp_path / "plan.toml"))
+    monkeypatch.setenv("GARMIN_ATHLETE_TOOLS", "get_day, get_readiness")
+    srv = build_server(GarminApi(client=FakeClient()), today=lambda: TODAY)
+    assert {t.name for t in asyncio.run(srv.list_tools())} == {"get_day", "get_readiness"}
