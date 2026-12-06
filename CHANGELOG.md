@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-06)
 
 - Tool descriptions say when to use which: `get_day` for single-day questions, `get_sleep` /
   `get_hrv` / `get_heart_rate` only for detail it doesn't include, `get_trend` over the raw
@@ -9,6 +9,10 @@
   or a custom list.
 - Evals: `--tools` and `--repeat`, token and turn counts per case, and `evals/compare.py` to
   compare two runs. Thanks to the r/mcp thread for the suggestion.
+- Demo data: activity search now returns newest first, like Garmin. Before, "what was my
+  last run?" in demo mode could return a months-old run. Found by the evals.
+- Evals: `pace_units` checks the right run's speed and that no old run is reported as the
+  latest; `no_food_data` accepts "doesn't have a food log".
 
 ## 0.1.1 (2026-12-05)
 

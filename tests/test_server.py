@@ -126,3 +126,10 @@ def test_cli_demo_server_starts_with_tools_flag(tmp_path, monkeypatch):
         replies = [json.loads(line) for line in proc.stdout.splitlines() if line.startswith("{")]
         tools = next(r for r in replies if r.get("id") == 2)["result"]["tools"]
         assert len(tools) == expected, proc.stderr[-500:]
+
+
+def test_demo_search_returns_newest_first(server):
+    dates = [r["date"] for r in call(server, "search_activities", {"limit": 3})["results"]]
+    assert dates == sorted(dates, reverse=True) and dates[0] == TODAY.isoformat() or TODAY.weekday() == 0
+    oldest = [r["date"] for r in call(server, "search_activities", {"limit": 3, "sort_order": "asc"})["results"]]
+    assert oldest == sorted(oldest)

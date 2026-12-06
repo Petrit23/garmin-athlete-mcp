@@ -45,6 +45,18 @@ def today_session_type() -> str:
     return "rest"
 
 
+def last_run_mph() -> str:
+    """Speed of the newest demo activity, as the server reports it (mph, 2 decimals)."""
+    from datetime import timedelta
+
+    from garmin_athlete_mcp.demo import FakeClient
+    fc = FakeClient(today=date.today())
+    d = date.today()
+    while not (act := fc._activity(d)):
+        d -= timedelta(days=1)
+    return f"{act['averageSpeed'] * 2.236936:.2f}"
+
+
 def server_command() -> list[str]:
     exe = ROOT / ".venv" / "bin" / "garmin-athlete-mcp"
     return [str(exe)] if exe.exists() else [shutil.which("garmin-athlete-mcp") or "garmin-athlete-mcp"]
@@ -141,7 +153,7 @@ def run_case(case: dict, model: str | None, workdir: Path, backend: str = "cli",
 
 
 def grade(case: dict, tools: list[str], answer: str, returncode: int, stderr: str, t0: float) -> dict:
-    subs = {"{today_session_type}": today_session_type()}
+    subs = {"{today_session_type}": today_session_type(), "{last_run_mph}": re.escape(last_run_mph())}
 
     def expand(p: str) -> str:
         for k, v in subs.items():

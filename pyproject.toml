@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "garmin-athlete-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "MCP server for your Garmin data plus the training science Garmin's API leaves out: load, readiness, FIT analysis and plan context."
 readme = "README.md"
 license = "MIT"

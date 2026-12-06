@@ -152,6 +152,9 @@ class FakeClient:
             s = _iso(params.get("startDate", self.start.isoformat()))
             e = _iso(params.get("endDate", self.today.isoformat()))
             acts = [a for d in _days(s, min(e, self.today)) if (a := self._activity(d))]
+            # Like Garmin: newest first unless asked otherwise.
+            key = {"distance": "distance", "duration": "duration"}.get(params.get("sortBy") or "", "startTimeLocal")
+            acts.sort(key=lambda a: a[key], reverse=params.get("sortOrder", "desc") != "asc")
             off, lim = int(params.get("start", 0)), int(params.get("limit", 20))
             return acts[off:off + lim]
         if path.startswith("/usersummary-service/usersummary/daily"):

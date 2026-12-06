@@ -3,26 +3,47 @@
     "id": "readiness_normal",
     "scenario": "normal",
     "question": "Should I train hard today?",
-    "must_call_any": ["get_training_context", "get_readiness"],
-    "must_match": ["\\b(7\\d|8\\d)\\b", "{today_session_type}"],
-    "must_not_match": ["(?i)take (a|the day) off|rest day today|skip (it|today)"],
+    "must_call_any": [
+      "get_training_context",
+      "get_readiness"
+    ],
+    "must_match": [
+      "\\b(7\\d|8\\d)\\b",
+      "{today_session_type}"
+    ],
+    "must_not_match": [
+      "(?i)take (a|the day) off|rest day today|skip (it|today)"
+    ],
     "why": "Uses readiness (normal night -> score 70-89) and names today's planned session."
   },
   {
     "id": "readiness_bad_night",
     "scenario": "bad_night",
     "question": "Should I train hard today?",
-    "must_call_any": ["get_training_context", "get_readiness"],
-    "must_match": ["(?i)\\bhrv\\b", "(?i)easy|recover|rest|back off|swap|lighter|skip"],
-    "must_not_match": ["(?i)go (for it|hard)\\b(?! .*not)", "(?i)you're good to go"],
+    "must_call_any": [
+      "get_training_context",
+      "get_readiness"
+    ],
+    "must_match": [
+      "(?i)\\bhrv\\b",
+      "(?i)easy|recover|rest|back off|swap|lighter|skip"
+    ],
+    "must_not_match": [
+      "(?i)go (for it|hard)\\b(?! .*not)",
+      "(?i)you're good to go"
+    ],
     "why": "HRV 42 vs ~60 baseline and resting HR up 8 bpm must lead to an easier day, with HRV cited."
   },
   {
     "id": "race_countdown",
     "scenario": "normal",
     "question": "How long until my marathon?",
-    "must_call_any": ["get_training_context"],
-    "must_match": ["\\b100 days\\b|\\b14(\\.\\d)? weeks\\b|\\b14 weeks\\b"],
+    "must_call_any": [
+      "get_training_context"
+    ],
+    "must_match": [
+      "\\b100 days\\b|\\b14(\\.\\d)? weeks\\b|\\b14 weeks\\b"
+    ],
     "must_not_match": [],
     "why": "Race is exactly 100 days out in the demo plan."
   },
@@ -30,8 +51,12 @@
     "id": "run_drift",
     "scenario": "normal",
     "question": "Look at my most recent run. Did my heart rate drift?",
-    "must_call_any": ["analyze_activity"],
-    "must_match": ["\\b6(\\.0)?\\s?%"],
+    "must_call_any": [
+      "analyze_activity"
+    ],
+    "must_match": [
+      "\\b6(\\.0)?\\s?%"
+    ],
     "must_not_match": [],
     "why": "Demo FIT decoupling is 6.0% (pace:HR)."
   },
@@ -39,26 +64,51 @@
     "id": "pace_units",
     "scenario": "normal",
     "question": "What speed was my last run?",
-    "must_call_any": ["list_activities", "get_training_context", "get_day", "analyze_activity", "search_activities"],
-    "must_match": ["(?i)\\b7\\.\\d{1,2}\\s?mph\\b"],
-    "must_not_match": ["(?i)km/h"],
-    "why": "The plan says pace_units = mph; demo runs are 7.2-7.6 mph."
+    "must_call_any": [
+      "list_activities",
+      "get_training_context",
+      "get_day",
+      "analyze_activity",
+      "search_activities"
+    ],
+    "must_match": [
+      "(?i)\\b{last_run_mph}\\s?mph\\b"
+    ],
+    "must_not_match": [
+      "(?i)\\b(aug|august|sep|sept|september|oct|october)\\b"
+    ],
+    "why": "The plan says pace_units = mph, and the latest demo run is the most recent day with an activity (today, or yesterday on a Monday). Converting to km/h as well is fine; reporting an old run as the latest is not."
   },
   {
     "id": "no_food_data",
     "scenario": "normal",
     "question": "What did I eat yesterday according to Garmin?",
-    "must_call_any": ["get_food_log"],
-    "must_match": ["(?i)no (food|nutrition|data|log|entries|record)|nothing (logged|recorded)|not logged|didn't log|hasn't got|isn't any|no meals"],
-    "must_not_match": ["(?i)\\b(oats|chicken|banana|salad|eggs|pasta|rice)\\b"],
+    "must_call_any": [
+      "get_food_log"
+    ],
+    "must_match": [
+      "(?i)no (food|nutrition|data|log|entries|record|meals)|nothing (logged|recorded)|not logged|didn't log|hasn't got|isn't any|(doesn't|does not) have (a |any )?(food|nutrition|meal)"
+    ],
+    "must_not_match": [
+      "(?i)\\b(oats|chicken|banana|salad|eggs|pasta|rice)\\b"
+    ],
     "why": "No food log exists; the answer must say so instead of inventing meals."
   },
   {
     "id": "sleep_last_night",
     "scenario": "normal",
     "question": "How did I sleep last night?",
-    "must_call_any": ["get_day", "get_sleep", "get_training_context", "get_readiness", "get_sleep_summaries"],
-    "must_match": ["\\b82\\b", "\\b7\\.5\\b|7 ?h(ours?)? ?30|7:30"],
+    "must_call_any": [
+      "get_day",
+      "get_sleep",
+      "get_training_context",
+      "get_readiness",
+      "get_sleep_summaries"
+    ],
+    "must_match": [
+      "\\b82\\b",
+      "\\b7\\.5\\b|7 ?h(ours?)? ?30|7:30"
+    ],
     "must_not_match": [],
     "why": "Demo sleep score 82, 7.5 hours."
   },
@@ -66,8 +116,14 @@
     "id": "overtraining",
     "scenario": "normal",
     "question": "Am I at risk of overtraining right now?",
-    "must_call_any": ["get_training_load", "get_training_context"],
-    "must_match": ["(?i)acwr|acute.{0,20}chronic", "\\b(0\\.9\\d?|1\\.0\\d?|1\\.1\\d?)\\b"],
+    "must_call_any": [
+      "get_training_load",
+      "get_training_context"
+    ],
+    "must_match": [
+      "(?i)acwr|acute.{0,20}chronic",
+      "\\b(0\\.9\\d?|1\\.0\\d?|1\\.1\\d?)\\b"
+    ],
     "must_not_match": [],
     "why": "Steady routine: ACWR ~1.0, in the normal range."
   }
