@@ -108,3 +108,21 @@ def test_custom_tool_list(tmp_path, monkeypatch):
     monkeypatch.setenv("GARMIN_ATHLETE_TOOLS", "get_day, get_readiness")
     srv = build_server(GarminApi(client=FakeClient()), today=lambda: TODAY)
     assert {t.name for t in asyncio.run(srv.list_tools())} == {"get_day", "get_readiness"}
+
+
+def test_cli_demo_server_starts_with_tools_flag(tmp_path, monkeypatch):
+    """The real entry point: `garmin-athlete-mcp --demo [--tools ...]` must build and list tools."""
+    import subprocess
+    import sys
+    init = ('{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",'
+            '"capabilities":{},"clientInfo":{"name":"t","version":"1"}}}\n'
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n')
+    env = {**__import__("os").environ, "GARMIN_ATHLETE_DATA_DIR": str(tmp_path)}
+    env.pop("GARMIN_ATHLETE_TOOLS", None)
+    for extra, expected in (([], 38), (["--tools", "analysis"], len(config.ANALYSIS_TOOLS))):
+        proc = subprocess.run([sys.executable, "-m", "garmin_athlete_mcp", "--demo", *extra], input=init,
+                              capture_output=True, text=True, timeout=60, env=env)
+        replies = [json.loads(line) for line in proc.stdout.splitlines() if line.startswith("{")]
+        tools = next(r for r in replies if r.get("id") == 2)["result"]["tools"]
+        assert len(tools) == expected, proc.stderr[-500:]

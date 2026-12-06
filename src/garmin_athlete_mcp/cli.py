@@ -78,8 +78,6 @@ def cmd_plan_template(args: argparse.Namespace) -> int:
 def _demo_server():
     from .api import GarminApi
     from .demo import FakeClient, demo_plan
-    if args.tools:
-        os.environ["GARMIN_ATHLETE_TOOLS"] = args.tools
     from .server import build_server
     scenario = os.environ.get("GARMIN_ATHLETE_DEMO_SCENARIO", "normal")
     demo_dir = config.data_dir() / "demo" / scenario
@@ -118,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "plan-template":
         return cmd_plan_template(args)
 
+    if args.tools:
+        os.environ["GARMIN_ATHLETE_TOOLS"] = args.tools
     from .server import build_server
     if args.demo:
         server = _demo_server()
